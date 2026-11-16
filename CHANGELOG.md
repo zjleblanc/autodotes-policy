@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-16 — Parse job failure fields from ujt_content JSON
+
+### Changed
+- `policies/autodotes_policy/job_failure_notification.rego`: notification fields (`job_link`, `notification_recipients`, `playbook_path`, `playbook_url`, `root_cause`, `suggested_fix`, `task_path`) are now read from a top-level `extra_vars.ujt_content` JSON object string instead of flat `extra_vars` keys. Missing, invalid, or non-object `ujt_content` is rejected.
+- `tests/data/autodotes_policy/payloads/job_failure_notification.json`: all scenarios wrap those fields in an `ujt_content` string.
+
+### Added
+- `policies/autodotes_policy/tests/job_failure_notification_test.rego`: `test_job_failure_notification_denies_invalid_ujt_content` covering a non-JSON `ujt_content` payload.
+
 ## 2026-11-04 — Document JWT verification in system.authz
 
 ### Changed

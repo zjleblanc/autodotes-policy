@@ -74,3 +74,10 @@ test_job_failure_notification_denies_unsafe_html if {
 	result.allowed == false
 	count(result.violations) > 0
 }
+
+test_job_failure_notification_denies_invalid_ujt_content if {
+	payload := autodotes_policy.payloads.job_failure_notification.invalid_ujt_content
+	result := autodotes_policy.job_failure_notification with input as payload
+	result.allowed == false
+	count(result.violations) == 1
+}
