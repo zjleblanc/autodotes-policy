@@ -13,3 +13,5 @@
 # Token generator script (docs/opa-authentication.md).
 generate_token.py
 __pycache__/
+
+*.draft.md
