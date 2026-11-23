@@ -64,20 +64,29 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Root@{ shape: rounded, label: "autodotes_policy" }
-    Root --> Policies[policies]
-    Root --> Tests[tests/data]
-    Root --> Registry[registry]
+    root@{ shape: rounded, label: "autodotes_policy" }
+    root -->policies[policies]
+    root --> tests[tests/data]
+    root --> registry[registry]
 
-    Policies --> AAP["aap"]
-    Policies --> TF["terraform"]
-    AAP -.- Rego@{ shape: docs, label: "*.rego" }
-    TF -.- Rego
+    policies --> aap["aap"]
+    policies --> tf["terraform"]
+    aap -.- rego@{ shape: docs, label: "*.rego" }
+    tf -.- rego
 
-    Tests -.- TestData@{ shape: docs, label: "{package}/payloads" }
+    tests -.- testdata@{ shape: docs, label: "{package}/payloads" }
 
-    Registry --> Site@{ shape: lin-rect, label: "generate_index" }
+    registry --> site@{ shape: lin-rect, label: "generate_index" }
 
+    linkStyle default stroke:#00A9E0,stroke-width:2px;
+
+    classDef opa fill:#1F2628,stroke:#7D9199,stroke-width:2px,color:#F1F3F4;
+    classDef tests fill:#1F2628,stroke:#3d7317,stroke-width:2px,color:#e9f7df;
+    classDef reg fill:#1F2628,stroke:#5e40be,stroke-width:2px,color:#ece6ff;
+
+    class root,policies,aap,tf,rego opa;
+    class tests,testdata tests;
+    class registry,site reg;
 ```
 
 Each subdirectory under `policies/` is an independently versioned OPA bundle — see [`policies/aap/`](policies/aap/) and [`policies/terraform/`](policies/terraform/) for integration details. Adding a new bundle is creating a new folder; the workflow discovers it on the next push.
