@@ -33,8 +33,8 @@ erases all data under those roots that isn't part of the bundle — including
 unrelated locally-mounted policies like `k8s/base/rego/system/authz.rego`
 (package `system`).
 
-This exact gap caused a production incident: the `autodotes_policy` bundle
+This exact gap caused a production incident: the `aap` bundle
 had no `.manifest`, so each bundle activation wiped `data.system.authz`,
 making every OPA request (including `/health` liveness/readiness probes)
 return `500 authorization policy missing or undefined` and crash-loop the
-pod. See `policies/autodotes_policy/.manifest` for the reference fix.
+pod. See `policies/aap/.manifest` for the reference fix.

@@ -16,7 +16,7 @@
 #     naming-convention:
 #       level: error
 #       conventions:
-#         - pattern: '^autodotes_policy[a-z_.]*$'
+#         - pattern: '^aap[a-z_.]*$'
 #           targets:
 #             - package
 
@@ -33,6 +33,6 @@ rules:
       # - payloads: loaded from tests/data/ for unit tests
       # - jwt_cert: injected via opa-config Secret data.json at deploy time
       except-paths:
-        - data.autodotes_policy.payloads.**
-        - data.terraform_policy.payloads.**
+        - data.aap.payloads.**
+        - data.terraform.payloads.**
         - data.system.jwt_cert

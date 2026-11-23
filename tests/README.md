@@ -2,7 +2,7 @@
 
 This directory holds **example payloads** used by the OPA unit tests that live
 in the `tests/` subdirectory of each policy package, e.g.
-[`policies/autodotes_policy/tests/`](../policies/autodotes_policy/tests/).
+[`policies/aap/tests/`](../policies/aap/tests/).
 
 - Test *logic* (`*_test.rego`) lives in a `tests/` subdirectory of its
   package root (`policies/<package>/tests/`), following
@@ -20,11 +20,13 @@ in the `tests/` subdirectory of each policy package, e.g.
 tests/
 ├── README.md                                   # you are here
 └── data/
-    └── autodotes_policy/
-        └── payloads/
-            ├── deny.json                        # payloads for deny.rego
-            ├── demo_database_maintenance.json   # payloads for demo_database_maintenance.rego
-            └── tf_web_deploy.json                # payloads for tf_web_deploy.rego
+    ├── aap/
+    │   └── payloads/
+    │       ├── deny.json                        # payloads for deny.rego
+    │       ├── demo_database_maintenance.json   # payloads for demo_database_maintenance.rego
+    │       └── tf_web_deploy.json                # payloads for tf_web_deploy.rego
+    └── terraform/
+        └── payloads/                            # HCP Terraform plan/run fixtures
 ```
 
 Each JSON file is a map of **scenario name → full AAP policy-enforcement
@@ -36,7 +38,7 @@ in the main README for a summary, and the
 for the full reference. Using full-shape payloads (not minimal stubs) keeps
 the tests honest about what a policy will actually see in production.
 
-For example, `tests/data/autodotes_policy/payloads/tf_web_deploy.json` looks like:
+For example, `tests/data/aap/payloads/tf_web_deploy.json` looks like:
 
 ```json
 {
@@ -60,14 +62,14 @@ OPA loads:
 - All `.rego` files under `policies/` (policies **and** their `_test.rego` files)
 - All `.json` files under `tests/data/` as plain data
 
-Because the payloads live at `tests/data/autodotes_policy/payloads/*.json`,
+Because the payloads live at `tests/data/aap/payloads/*.json`,
 they are addressable in Rego as:
 
 ```rego
-data.autodotes_policy.payloads.<policy_name>.<scenario_name>
+data.aap.payloads.<policy_name>.<scenario_name>
 ```
 
-For example: `data.autodotes_policy.payloads.tf_web_deploy.valid`.
+For example: `data.aap.payloads.tf_web_deploy.valid`.
 
 ## Running tests locally
 
@@ -97,25 +99,25 @@ CLI on your `PATH`. No other tooling is required to run tests locally.
 ## Contributing new tests
 
 1. **Add (or extend) an example payload.** Open the JSON file for the policy
-   you're changing under `tests/data/autodotes_policy/payloads/` (or create a
+   you're changing under `tests/data/aap/payloads/` (or create a
    new one, named after the policy, if it doesn't exist yet). Add a new
    top-level scenario key with a full AAP-shaped payload, tailoring
    `extra_vars` to exercise the behavior you want to test.
 
-2. **Write the assertion.** In the matching `policies/autodotes_policy/tests/<policy>_test.rego`
+2. **Write the assertion.** In the matching `policies/aap/tests/<policy>_test.rego`
    file, add a `test_<description>` rule. Each test package follows the
    `_test` suffix convention expected by Regal and the wider Rego community:
 
    ```rego
-   package autodotes_policy_test
+   package aap_test
 
    import rego.v1
 
-   import data.autodotes_policy
+   import data.aap
 
    test_tf_web_deploy_denies_disallowed_key if {
-       payload := autodotes_policy.payloads.tf_web_deploy.invalid_key
-       result := autodotes_policy.tf_web_deploy with input as payload
+       payload := aap.payloads.tf_web_deploy.invalid_key
+       result := aap.tf_web_deploy with input as payload
        result.allowed == false
        count(result.violations) > 0
    }

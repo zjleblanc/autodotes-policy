@@ -1,15 +1,24 @@
 # Changelog
 
+## 2026-11-22 — Rename policy packages and bundle artifact suffix
+
+### Changed
+- Renamed AAP package/bundle `autodotes_policy` → `aap` (`policies/aap/`, `tests/data/aap/`, Rego `package aap`, query paths `data.aap.*`).
+- Renamed HCP Terraform package/bundle `terraform_policy` → `terraform` (`policies/terraform/`, `tests/data/terraform/`, Rego `package terraform`, query `data.terraform.deny`).
+- Published bundle artifacts now use `<name>.rego.tar.gz` (was `<name>.bundle.tar.gz`); CI and registry index updated accordingly.
+- OPA polling config now loads `bundles.aap` from `bundles/aap.rego.tar.gz` (`config.yaml`, `k8s/base/config.example.yaml`, `k8s/base/external-secret.yaml`).
+- Docs, Regal except-paths, and Cursor skills/rules updated for the new package and artifact names.
+
 ## 2026-11-22 — Add HCP Terraform zero-trust policy bundle
 
 ### Added
-- `policies/terraform_policy/`: new OPA bundle for HCP Terraform plan evaluation (`input.plan` / `input.run`) with query `data.terraform_policy.deny`.
+- `policies/terraform/`: new OPA bundle for HCP Terraform plan evaluation (`input.plan` / `input.run`) with query `data.terraform.deny`.
 - Domain policies: AWS network (open SG CIDRs, public EC2 IPs, EBS encryption), AWS IAM/S3 (wildcard Action/Resource, public access blocks/ACLs), and comparable Azure network (NSG inbound, public IPs, managed disk encryption) and identity/storage (role `*` actions, public storage access) checks.
-- `policies/terraform_policy/validators/plan_validators.rego`: shared plan helpers (`managed_creates_or_updates`, policy-document parsing, Azure disk encryption).
-- `policies/terraform_policy/tests/` and `tests/data/terraform_policy/payloads/`: unit tests and HCP-shaped plan/run fixtures.
+- `policies/terraform/validators/plan_validators.rego`: shared plan helpers (`managed_creates_or_updates`, policy-document parsing, Azure disk encryption).
+- `policies/terraform/tests/` and `tests/data/terraform/payloads/`: unit tests and HCP-shaped plan/run fixtures.
 
 ### Changed
-- `.regal/config.yaml`: excepted `data.terraform_policy.payloads.**` from `unresolved-reference` (loaded at test time from `tests/data/`).
+- `.regal/config.yaml`: excepted `data.terraform.payloads.**` from `unresolved-reference` (loaded at test time from `tests/data/`).
 
 ## 2026-11-22 — Ignore draft markdown files locally
 
@@ -19,11 +28,11 @@
 ## 2026-11-16 — Parse job failure fields from ujt_content JSON
 
 ### Changed
-- `policies/autodotes_policy/job_failure_notification.rego`: notification fields (`job_link`, `notification_recipients`, `playbook_path`, `playbook_url`, `root_cause`, `suggested_fix`, `task_path`) are now read from a top-level `extra_vars.ujt_content` JSON object string instead of flat `extra_vars` keys. Missing, invalid, or non-object `ujt_content` is rejected.
-- `tests/data/autodotes_policy/payloads/job_failure_notification.json`: all scenarios wrap those fields in an `ujt_content` string.
+- `policies/aap/job_failure_notification.rego`: notification fields (`job_link`, `notification_recipients`, `playbook_path`, `playbook_url`, `root_cause`, `suggested_fix`, `task_path`) are now read from a top-level `extra_vars.ujt_content` JSON object string instead of flat `extra_vars` keys. Missing, invalid, or non-object `ujt_content` is rejected.
+- `tests/data/aap/payloads/job_failure_notification.json`: all scenarios wrap those fields in an `ujt_content` string.
 
 ### Added
-- `policies/autodotes_policy/tests/job_failure_notification_test.rego`: `test_job_failure_notification_denies_invalid_ujt_content` covering a non-JSON `ujt_content` payload.
+- `policies/aap/tests/job_failure_notification_test.rego`: `test_job_failure_notification_denies_invalid_ujt_content` covering a non-JSON `ujt_content` payload.
 
 ## 2026-11-04 — Document JWT verification in system.authz
 
@@ -52,11 +61,11 @@
 ## 2026-10-31 — Fix false positive in unsafe HTML validator
 
 ### Fixed
-- `policies/autodotes_policy/validators/format_validators.rego`: added a word boundary (`\b`) to the `on[a-zA-Z]+\s*=` pattern to prevent false positives for strings like `month=` or `salon=` while still catching actual inline JS event handlers like `onclick=` or `onerror=`.
+- `policies/aap/validators/format_validators.rego`: added a word boundary (`\b`) to the `on[a-zA-Z]+\s*=` pattern to prevent false positives for strings like `month=` or `salon=` while still catching actual inline JS event handlers like `onclick=` or `onerror=`.
 
 ### Added
-- `policies/autodotes_policy/tests/job_failure_notification_test.rego`: regression test case `test_job_failure_notification_allows_safe_html_with_on_substring`.
-- `tests/data/autodotes_policy/payloads/job_failure_notification.json`: new `safe_html_with_on_substring` payload containing `month=` to verify the fix.
+- `policies/aap/tests/job_failure_notification_test.rego`: regression test case `test_job_failure_notification_allows_safe_html_with_on_substring`.
+- `tests/data/aap/payloads/job_failure_notification.json`: new `safe_html_with_on_substring` payload containing `month=` to verify the fix.
 
 ## 2026-10-21 — Fix Regal linting errors for test subdirectories
 
@@ -69,14 +78,14 @@
 - `scripts/minify_rego.sh`: a new shell script that strips comments, blank lines, and trailing whitespace from Rego files while preserving semantically significant OPA `# METADATA` blocks.
 
 ### Changed
-- `.github/workflows/bundle.yaml`: added a minification step that runs before bundling, reducing bundle sizes by ~50% (measured 20KB down to 9KB for `autodotes_policy`).
+- `.github/workflows/bundle.yaml`: added a minification step that runs before bundling, reducing bundle sizes by ~50% (measured 20KB down to 9KB for `aap`).
 - `.github/workflows/bundle.yaml`: added a structural validation step (`opa check --strict`) to ensure minification does not break Rego syntax.
 
 ## 2026-10-21 — Refactor policy package structure into validators and tests subdirectories
 
 ### Changed
 - Policy package layout refactored: moved validator logic to a `validators/` subdirectory and unit test logic to a `tests/` subdirectory within each bundle directory.
-- Shared validators now reside in a `<package>.validators` sub-namespace (e.g., `autodotes_policy.validators`), requiring explicit imports in policy files.
+- Shared validators now reside in a `<package>.validators` sub-namespace (e.g., `aap.validators`), requiring explicit imports in policy files.
 - `.github/workflows/bundle.yaml`: updated `opa build` to explicitly ignore the new `tests/` subdirectories.
 - `.cursor/rules/policy-validator-functions.mdc` and `.cursor/skills/create-policy/SKILL.md` updated to enforce and scaffold the new directory layout and import pattern.
 - `README.md` and `tests/README.md` updated to reflect the new project structure.
@@ -86,14 +95,14 @@
 ## 2026-10-21 — Add job failure notification policy and refactor shared validators
 
 ### Added
-- `policies/autodotes_policy/job_failure_notification.rego`: a new policy ensuring job failure notifications carry valid email recipients, a required RITM ticket, and no forbidden HTML tags in the message body.
-- `policies/autodotes_policy/format_validators.rego`: shared validation logic for email addresses, HTML tags, and other generic string formats.
+- `policies/aap/job_failure_notification.rego`: a new policy ensuring job failure notifications carry valid email recipients, a required RITM ticket, and no forbidden HTML tags in the message body.
+- `policies/aap/format_validators.rego`: shared validation logic for email addresses, HTML tags, and other generic string formats.
 - `.cursor/rules/policy-validator-functions.mdc`: a new project rule enforcing that shared validator functions live in `*_validators.rego` files rather than being defined inline.
 - `.cursor/skills/create-policy/SKILL.md`: a new Cursor skill for scaffolding new OPA policies following the project's directory structure and naming conventions.
 
 ### Changed
-- `policies/autodotes_policy/ritm_helpers.rego` has been renamed to `ritm_validators.rego` to match the new naming convention for shared validator logic.
-- `policies/autodotes_policy/disk_expansion.rego` and `restart_service.rego` updated to reference the new `ritm_validators.rego` location.
+- `policies/aap/ritm_helpers.rego` has been renamed to `ritm_validators.rego` to match the new naming convention for shared validator logic.
+- `policies/aap/disk_expansion.rego` and `restart_service.rego` updated to reference the new `ritm_validators.rego` location.
 - `registry/generate_index.py`: the bundle registry now excludes `*_validators.rego` files (instead of `*_helpers.rego`) from the per-bundle policy list.
 
 ## 2026-10-15 — Refine bundle registry detail rows and add site link to README
@@ -108,7 +117,7 @@
 ## 2026-10-07 — Scope OPA bundles and fix deployment spec
 
 ### Added
-- `policies/autodotes_policy/.manifest`: scopes the `autodotes_policy` bundle to its own root, preventing it from clobbering the `system.authz` policy and causing `500 Internal Server Error` on health checks.
+- `policies/aap/.manifest`: scopes the `aap` bundle to its own root, preventing it from clobbering the `system.authz` policy and causing `500 Internal Server Error` on health checks.
 - `.cursor/rules/policy-bundle-manifest.mdc`: a new Cursor rule ensuring all future policy directories include a `.manifest` to prevent root-clobbering bugs.
 
 ### Fixed
@@ -166,14 +175,14 @@
 ## 2026-10-06 — Add OPA unit tests and Ansible Automation Platform integration docs
 
 ### Added
-- OPA unit tests (`*_test.rego`) for all three policies, backed by full-schema example payloads under `tests/data/autodotes_policy/payloads/` that mirror the real Ansible Automation Platform (AAP) policy-enforcement input.
+- OPA unit tests (`*_test.rego`) for all three policies, backed by full-schema example payloads under `tests/data/aap/payloads/` that mirror the real Ansible Automation Platform (AAP) policy-enforcement input.
 - `tests/README.md` documenting the test data layout, how to run and filter tests, and how to contribute new test cases.
 - An `opa-test` pre-commit hook and a "Run unit tests" CI step, so a failing test blocks both local commits and the bundle build.
 - README `Testing` and `Integrations` (Ansible Automation Platform) sections, including the AAP input/output payload schema and links to the official Red Hat docs.
 
 ### Changed
 - The bundle workflow's build step now passes `--ignore '*_test.rego'` to `opa build` so test files never ship in production bundles, and its push trigger now also watches `tests/**`.
-- `.regal/config.yaml` excepts `data.autodotes_policy.payloads.**` from the `unresolved-reference` rule, since Regal doesn't resolve data-file references.
+- `.regal/config.yaml` excepts `data.aap.payloads.**` from the `unresolved-reference` rule, since Regal doesn't resolve data-file references.
 
 ## 2026-10-06 — Extract the Pages index generator into `registry/`
 

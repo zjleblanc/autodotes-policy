@@ -6,7 +6,7 @@ after bundles have been built/fetched into `_site/bundles/`. Renders two
 listing pages from `template.html`:
 
   - `_site/index.html`          (root: links into `bundles/`)
-  - `_site/bundles/index.html`  (lists each `*.bundle.tar.gz` file)
+  - `_site/bundles/index.html`  (lists each `*.rego.tar.gz` file)
 
 The OPA icon (`assets/opa-icon.png`) is copied into `_site/` so it can be
 referenced as a normal relative path instead of being embedded as a base64
@@ -40,7 +40,7 @@ site = Path("_site")
 bundle_dir = site / "bundles"
 files = sorted(
     p for p in bundle_dir.iterdir()
-    if p.is_file() and p.name.endswith(".bundle.tar.gz")
+    if p.is_file() and p.name.endswith(".rego.tar.gz")
 )
 
 root = urlparse(os.environ["PAGES_BASE"]).path
@@ -162,8 +162,8 @@ def rows_html(entries, icon_href):
     blocks = []
     for name, href, size, mtime, policies in entries:
         modified = datetime.fromtimestamp(mtime, timezone.utc).isoformat().replace("+00:00", "Z")
-        # Derive a stable ID from the bundle filename, e.g. "autodotes_policy"
-        bundle_id = name.replace(".bundle.tar.gz", "")
+        # Derive a stable ID from the bundle filename, e.g. "aap"
+        bundle_id = name.replace(".rego.tar.gz", "")
         detail_id = html.escape(f"details-{bundle_id}", quote=True)
         has_policies = bool(policies)
         toggle = (

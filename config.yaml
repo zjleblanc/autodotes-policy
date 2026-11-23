@@ -3,9 +3,9 @@ services:
     url: https://zjleblanc.github.io/autodotes-policy
 
 bundles:
-  autodotes_policy:
+  aap:
     service: github-pages
-    resource: bundles/autodotes_policy.bundle.tar.gz
+    resource: bundles/aap.rego.tar.gz
     polling:
       min_delay_seconds: 30
       max_delay_seconds: 60

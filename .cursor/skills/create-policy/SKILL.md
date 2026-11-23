@@ -2,9 +2,9 @@
 name: create-policy
 description: >-
   Scaffold a new OPA policy (rego file, test file, test payload JSON) in this
-  repo's policies/ tree, following the established autodotes_policy
-  conventions. Use when the user asks to add, create, or write a new policy,
-  job template policy, or extra_vars validation rule.
+  repo's policies/ tree, following the established aap package conventions.
+  Use when the user asks to add, create, or write a new policy, job template
+  policy, or extra_vars validation rule.
 ---
 
 # Create Policy
@@ -154,7 +154,7 @@ default <policy_name> := {
 Rules of this codebase's style:
 - One violation rule block per check; OR multiple `contains` blocks with the
   same head to accumulate independent violations (see
-  [restart_service.rego](../../policies/autodotes_policy/restart_service.rego)).
+  [restart_service.rego](../../policies/aap/restart_service.rego)).
 - Build messages with `$"...{var}..."` string interpolation, not `sprintf`,
   unless the expression truly needs `sprintf`'s formatting — `regal lint`
   flags `sprintf` with the `prefer-string-interpolation` rule.
@@ -205,9 +205,9 @@ violation rule written in Step 5.
 
 Create `tests/data/<package>/payloads/<policy_name>.json`. Look at an
 existing payload file (e.g.
-[tf_web_deploy.json](../../tests/data/autodotes_policy/payloads/tf_web_deploy.json)
+[tf_web_deploy.json](../../tests/data/aap/payloads/tf_web_deploy.json)
 for a minimal example, or
-[disk_expansion.json](../../tests/data/autodotes_policy/payloads/disk_expansion.json)
+[disk_expansion.json](../../tests/data/aap/payloads/disk_expansion.json)
 for one with several scenarios) and copy its envelope shape — `id`, `name`,
 `created`, `created_by`, `credentials`, `execution_environment`,
 `extra_vars`, `inventory`, `job_template`, `launched_by`, `organization`,

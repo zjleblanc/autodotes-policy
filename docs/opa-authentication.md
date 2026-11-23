@@ -30,7 +30,7 @@ sequenceDiagram
     Vault->>ESO: public_key (gitops/opa/jwt-sign)
     ESO->>OPA: Secret opa-config<br/>data.json<br/>{"system":{"jwt_cert": ...}}
     Note over Vault: Private key stays in Vault<br/>used only to sign JWTs for AAP
-    User->>OPA: POST /v1/data/autodotes_policy/...<br/>Authorization: Bearer <JWT>
+    User->>OPA: POST /v1/data/aap/...<br/>Authorization: Bearer <JWT>
     Note over OPA: --authentication=token<br/>sets input.identity = raw <JWT>
     Note over OPA: --authorization=basic<br/>evaluates system.authz
     OPA-->>User: 200 {allowed, violations} or 401
@@ -161,9 +161,9 @@ config.yaml: |
     github-pages:
       url: https://zjleblanc.github.io/autodotes-policy
   bundles:
-    autodotes_policy:
+    aap:
       service: github-pages
-      resource: bundles/autodotes_policy.bundle.tar.gz
+      resource: bundles/aap.rego.tar.gz
       polling:
         min_delay_seconds: 30
         max_delay_seconds: 60
@@ -392,12 +392,12 @@ distinguish those cases. `GET /health` is the unauthenticated exception.
 curl -sk https://opa.autodotes.com/health
 
 # No token: input.identity is unset, authn fails, 401
-curl -sk -X POST https://opa.autodotes.com/v1/data/autodotes_policy/deny \
+curl -sk -X POST https://opa.autodotes.com/v1/data/aap/deny \
   -d '{"input": {}}'
 
 # Valid token on an allowed path: 200 (policy decision, which may still be allowed: false)
 TOKEN="<jwt-from-section-4>"
-curl -sk -X POST https://opa.autodotes.com/v1/data/autodotes_policy/deny \
+curl -sk -X POST https://opa.autodotes.com/v1/data/aap/deny \
   -H "Authorization: Bearer ${TOKEN}" \
   -d '{"input": {}}'
 

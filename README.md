@@ -51,7 +51,7 @@ Here's how a policy change flows from your editor all the way to enforcement:
 ```mermaid
 flowchart LR
     A[👩‍💻 Edit .rego file\nand push to main] --> B[GitHub Actions\nopa build per bundle]
-    B --> C[GitHub Pages\nbundles/*.bundle.tar.gz]
+    B --> C[GitHub Pages\nbundles/*.rego.tar.gz]
     C -->|HTTPS polling\nconfigurable interval| D[OPA Server\non MicroShift]
     D -->|Policy enforced| E[🛡️ Ansible / API callers]
 ```
@@ -67,39 +67,40 @@ flowchart LR
 ```
 autodotes-policy/
 ├── policies/                          # All Rego policy source files
-│   └── autodotes_policy/              # One folder = one OPA bundle
-│       ├── .manifest                  # Scopes the bundle's data roots to autodotes_policy
-│       ├── deny.rego                  # Default-deny catch-all rule
-│       ├── demo_database_maintenance.rego
-│       ├── disk_expansion.rego
-│       ├── job_failure_notification.rego
-│       ├── restart_service.rego
-│       ├── tf_web_deploy.rego
-│       │
-│       ├── validators/                # Shared validator functions, package <pkg>.validators
-│       │   ├── format_validators.rego # Generic string/URL/HTML format checks
-│       │   └── ritm_validators.rego   # ServiceNow RITM traceability checks
-│       │                              # (only imported — `import data.autodotes_policy.validators`
-│       │                              #  — by the policy files that actually use them)
-│       │
-│       └── tests/                     # Unit test logic (*_test.rego), one per policy
-│           ├── deny_test.rego
-│           ├── demo_database_maintenance_test.rego
-│           ├── disk_expansion_test.rego
-│           ├── job_failure_notification_test.rego
-│           ├── restart_service_test.rego
-│           └── tf_web_deploy_test.rego
-│
-│   └── system/                        # Server-level policies (not bundles)
-│       └── authz.rego                 # system.authz policy enforced by the OPA server itself
+│   ├── aap/                           # AAP job-enforcement bundle (package aap)
+│   │   ├── .manifest                  # Scopes the bundle's data roots to aap
+│   │   ├── deny.rego                  # Default-deny catch-all rule
+│   │   ├── demo_database_maintenance.rego
+│   │   ├── disk_expansion.rego
+│   │   ├── job_failure_notification.rego
+│   │   ├── restart_service.rego
+│   │   ├── tf_web_deploy.rego
+│   │   ├── validators/                # Shared validators (package aap.validators)
+│   │   │   ├── format_validators.rego
+│   │   │   └── ritm_validators.rego
+│   │   └── tests/                     # Unit tests (*_test.rego), one per policy
+│   │
+│   └── terraform/                     # HCP Terraform plan bundle (package terraform)
+│       ├── .manifest                  # Scopes roots to terraform
+│       ├── deny.rego                  # Aggregated deny set (query data.terraform.deny)
+│       ├── aws_iam_zero_trust.rego
+│       ├── aws_network_zero_trust.rego
+│       ├── azure_identity_zero_trust.rego
+│       ├── azure_network_zero_trust.rego
+│       ├── validators/                # Shared plan helpers (package terraform.validators)
+│       │   └── plan_validators.rego
+│       └── tests/
 │
 ├── tests/                             # Example payloads consumed by *_test.rego
 │   ├── README.md                      # How to run / write OPA unit tests
 │   └── data/
-│       └── autodotes_policy/
-│           └── payloads/              # AAP-shaped example payloads, one file per policy
+│       ├── aap/
+│       │   └── payloads/              # AAP-shaped example payloads, one file per policy
+│       └── terraform/
+│           └── payloads/              # HCP Terraform plan/run fixtures
 │
 ├── k8s/
+
 │   ├── base/                          # Common manifests for the OPA server
 │   │   ├── deployment.yaml            # OPA Deployment (TLS + bundle config + bearer-token auth)
 │   │   ├── config.yaml                # Reference copy of bundle sources & polling intervals
@@ -206,7 +207,7 @@ Edit the `bundles:` block inside the config template in `[k8s/base/external-secr
 
 ```yaml
 bundles:
-  autodotes_policy:
+  aap:
     polling:
       min_delay_seconds: 30
       max_delay_seconds: 120
@@ -324,7 +325,7 @@ Full example input payload (click to expand)
 | `violations` | List of strings | Reasons why the action is not permitted (empty when `allowed` is `true`) |
 
 
-The example payloads under `[tests/data/autodotes_policy/payloads/](tests/data/autodotes_policy/payloads/)` follow this exact schema — see [Testing](#testing) above.
+The example payloads under `[tests/data/aap/payloads/](tests/data/aap/payloads/)` follow this exact schema — see [Testing](#testing) above.
 
 **Official Red Hat documentation:**
 
@@ -357,7 +358,7 @@ Contributions are welcome! Here's how to get started:
     opa test policies/ tests/data/ -v
 
     # Evaluate a policy against an ad-hoc input
-    opa eval -b policies/autodotes_policy -d input.json 'data.autodotes_policy'
+    opa eval -b policies/aap -d input.json 'data.aap'
   ```
 5. **Open a pull request** — the CI workflow will lint, run unit tests, and validate the bundle build automatically.
 
