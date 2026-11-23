@@ -21,6 +21,9 @@ open_nsg_sources := {"*", "0.0.0.0/0", "Internet", "Any"}
 # Open inbound NSG rules
 # -----------------------------------------------------------------------------
 
+# METADATA
+# description: Deny open inbound NSG sources, public IPs, and unencrypted Azure managed disks.
+# scope: document
 azure_network_zero_trust_violations contains msg if {
 	some rc in validators.managed_creates_or_updates
 	rc.type == "azurerm_network_security_rule"

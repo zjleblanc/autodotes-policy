@@ -24,6 +24,9 @@ import rego.v1
 # Open security group CIDRs
 # -----------------------------------------------------------------------------
 
+# METADATA
+# description: Deny open SG CIDRs, public EC2 IPs, and unencrypted EBS in Terraform plans.
+# scope: document
 aws_network_zero_trust_violations contains msg if {
 	some rc in validators.managed_creates_or_updates
 	rc.type == "aws_security_group"

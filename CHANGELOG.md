@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-22 — Add Terraform policy METADATA for registry listings
+
+### Added
+- OPA `# METADATA` descriptions on the four Terraform domain policies (`aws_network_zero_trust`, `aws_iam_zero_trust`, `azure_network_zero_trust`, `azure_identity_zero_trust`) so the Pages registry index can show summaries next to each policy file (`scope: document` for incremental `*_violations` rules).
+- `.cursor/rules/policy-metadata-registry.mdc`: require registry-facing METADATA descriptions on policy files under `policies/`.
+
 ## 2026-11-22 — Rename policy packages and bundle artifact suffix
 
 ### Changed

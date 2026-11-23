@@ -18,6 +18,9 @@ import rego.v1
 # Wildcard role definition actions
 # -----------------------------------------------------------------------------
 
+# METADATA
+# description: Deny wildcard Azure role Actions and publicly accessible storage accounts.
+# scope: document
 azure_identity_zero_trust_violations contains msg if {
 	some rc in validators.managed_creates_or_updates
 	rc.type == "azurerm_role_definition"

@@ -23,6 +23,9 @@ public_s3_acls := {"public-read", "public-read-write", "authenticated-read"}
 # Wildcard IAM Action / Resource
 # -----------------------------------------------------------------------------
 
+# METADATA
+# description: Deny wildcard IAM Action/Resource, open S3 public access, and public S3 ACLs.
+# scope: document
 aws_iam_zero_trust_violations contains msg if {
 	some rc in validators.managed_creates_or_updates
 	rc.type in iam_policy_types

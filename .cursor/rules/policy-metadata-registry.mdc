@@ -1,0 +1,57 @@
+---
+description: Require OPA METADATA descriptions on policy files so the registry index can visualize them
+globs: policies/**
+alwaysApply: false
+---
+
+# Policy METADATA for Registry Visualization
+
+Every **policy** `.rego` file under `policies/<bundle>/` (not `*_test.rego`,
+not `validators/*_validators.rego`) MUST include an OPA `# METADATA` block
+with a `# description:` line.
+
+`registry/generate_index.py` reads the **first** `description` annotation in
+each such file and renders it on the GitHub Pages bundle index. Missing
+descriptions show as a bare filename with no summary.
+
+## Required shape
+
+**AAP-style decision / deny entrypoints** (single complete rule):
+
+```rego
+# METADATA
+# description: Validate disk expansion requests (unit, growth/target, RITM).
+# entrypoint: true
+default disk_expansion := {
+	"allowed": true,
+	"violations": [],
+}
+```
+
+**Incremental / partial rules** (e.g. `*_violations contains` sets) — set
+`scope: document` so Regal `ambiguous-scope` passes:
+
+```rego
+# METADATA
+# description: Deny open SG CIDRs, public EC2 IPs, and unencrypted EBS in Terraform plans.
+# scope: document
+aws_network_zero_trust_violations contains msg if {
+	# ...
+}
+```
+
+## Rules of thumb
+
+- Keep the whole `# description:` comment line under ~120 characters
+  (`regal` `line-length`).
+- Put the registry-facing description on the file's primary rule (decision,
+  `deny`, or the first `*_violations` block) — the indexer only keeps the
+  first match.
+- Do **not** add METADATA solely for tests or validators; those files are
+  excluded from the registry listing.
+- `scripts/minify_rego.sh` preserves `# METADATA` blocks — do not strip them
+  when editing minify logic.
+
+See [disk_expansion.rego](../../policies/aap/disk_expansion.rego) and
+[aws_network_zero_trust.rego](../../policies/terraform/aws_network_zero_trust.rego)
+for reference.
