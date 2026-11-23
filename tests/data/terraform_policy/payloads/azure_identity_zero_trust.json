@@ -1,0 +1,127 @@
+{
+  "azure_identity_zero_trust": {
+    "valid": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_role_definition.app",
+            "mode": "managed",
+            "type": "azurerm_role_definition",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "name": "app-reader",
+                "permissions": [
+                  {
+                    "actions": [
+                      "Microsoft.Storage/storageAccounts/read"
+                    ],
+                    "not_actions": []
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "address": "azurerm_storage_account.app",
+            "mode": "managed",
+            "type": "azurerm_storage_account",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "allow_blob_public_access": false,
+                "public_network_access": "Disabled",
+                "account_tier": "Standard",
+                "account_replication_type": "LRS"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "wildcard_role_action": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_role_definition.too_broad",
+            "mode": "managed",
+            "type": "azurerm_role_definition",
+            "name": "too_broad",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "name": "god-mode",
+                "permissions": [
+                  {
+                    "actions": ["*"],
+                    "not_actions": []
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "blob_public_access": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_storage_account.open_blob",
+            "mode": "managed",
+            "type": "azurerm_storage_account",
+            "name": "open_blob",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "allow_blob_public_access": true,
+                "public_network_access": "Disabled"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "public_network_access": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_storage_account.open_net",
+            "mode": "managed",
+            "type": "azurerm_storage_account",
+            "name": "open_net",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "allow_blob_public_access": false,
+                "public_network_access": "Enabled"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    }
+  }
+}

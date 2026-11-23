@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-22 — Add HCP Terraform zero-trust policy bundle
+
+### Added
+- `policies/terraform_policy/`: new OPA bundle for HCP Terraform plan evaluation (`input.plan` / `input.run`) with query `data.terraform_policy.deny`.
+- Domain policies: AWS network (open SG CIDRs, public EC2 IPs, EBS encryption), AWS IAM/S3 (wildcard Action/Resource, public access blocks/ACLs), and comparable Azure network (NSG inbound, public IPs, managed disk encryption) and identity/storage (role `*` actions, public storage access) checks.
+- `policies/terraform_policy/validators/plan_validators.rego`: shared plan helpers (`managed_creates_or_updates`, policy-document parsing, Azure disk encryption).
+- `policies/terraform_policy/tests/` and `tests/data/terraform_policy/payloads/`: unit tests and HCP-shaped plan/run fixtures.
+
+### Changed
+- `.regal/config.yaml`: excepted `data.terraform_policy.payloads.**` from `unresolved-reference` (loaded at test time from `tests/data/`).
+
+## 2026-11-22 — Ignore draft markdown files locally
+
+### Changed
+- `.gitignore`: ignore `*.draft.md` so local draft notes stay out of the repo.
+
 ## 2026-11-16 — Parse job failure fields from ujt_content JSON
 
 ### Changed

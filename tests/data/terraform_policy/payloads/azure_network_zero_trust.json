@@ -1,0 +1,170 @@
+{
+  "azure_network_zero_trust": {
+    "valid": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_network_security_rule.allow_vnet",
+            "mode": "managed",
+            "type": "azurerm_network_security_rule",
+            "name": "allow_vnet",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "direction": "Inbound",
+                "access": "Allow",
+                "protocol": "Tcp",
+                "source_address_prefix": "10.0.0.0/8",
+                "destination_port_range": "443"
+              }
+            }
+          },
+          {
+            "address": "azurerm_network_interface.app",
+            "mode": "managed",
+            "type": "azurerm_network_interface",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "ip_configuration": [
+                  {
+                    "name": "internal",
+                    "private_ip_address_allocation": "Dynamic",
+                    "subnet_id": "/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/vnet/subnets/app"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "address": "azurerm_managed_disk.data",
+            "mode": "managed",
+            "type": "azurerm_managed_disk",
+            "name": "data",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "disk_encryption_set_id": "/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Compute/diskEncryptionSets/des",
+                "storage_account_type": "Premium_LRS"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "open_nsg_inbound": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_network_security_rule.open_ssh",
+            "mode": "managed",
+            "type": "azurerm_network_security_rule",
+            "name": "open_ssh",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "direction": "Inbound",
+                "access": "Allow",
+                "protocol": "Tcp",
+                "source_address_prefix": "*",
+                "destination_port_range": "22"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "public_ip_create": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_public_ip.vm",
+            "mode": "managed",
+            "type": "azurerm_public_ip",
+            "name": "vm",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "allocation_method": "Static",
+                "sku": "Standard"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "nic_public_ip": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_network_interface.public",
+            "mode": "managed",
+            "type": "azurerm_network_interface",
+            "name": "public",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "ip_configuration": [
+                  {
+                    "name": "external",
+                    "private_ip_address_allocation": "Dynamic",
+                    "public_ip_address_id": "/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Network/publicIPAddresses/vm"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    },
+    "unencrypted_disk": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "azurerm_managed_disk.plain",
+            "mode": "managed",
+            "type": "azurerm_managed_disk",
+            "name": "plain",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "storage_account_type": "Premium_LRS",
+                "encryption_settings": [
+                  {
+                    "enabled": false
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "azure-prod" }
+      }
+    }
+  }
+}

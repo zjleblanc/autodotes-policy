@@ -1,0 +1,165 @@
+{
+  "aws_iam_zero_trust": {
+    "valid": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_iam_policy.app",
+            "mode": "managed",
+            "type": "aws_iam_policy",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::app-bucket/*\"}]}"
+              }
+            }
+          },
+          {
+            "address": "aws_s3_bucket_public_access_block.app",
+            "mode": "managed",
+            "type": "aws_s3_bucket_public_access_block",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "block_public_acls": true,
+                "block_public_policy": true,
+                "ignore_public_acls": true,
+                "restrict_public_buckets": true
+              }
+            }
+          },
+          {
+            "address": "aws_s3_bucket_acl.app",
+            "mode": "managed",
+            "type": "aws_s3_bucket_acl",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "acl": "private"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "wildcard_action": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_iam_policy.too_broad",
+            "mode": "managed",
+            "type": "aws_iam_policy",
+            "name": "too_broad",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "policy": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "*",
+                      "Resource": "arn:aws:s3:::app-bucket/*"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "wildcard_resource": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_iam_role_policy.too_broad",
+            "mode": "managed",
+            "type": "aws_iam_role_policy",
+            "name": "too_broad",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "policy": {
+                  "Version": "2012-10-17",
+                  "Statement": {
+                    "Effect": "Allow",
+                    "Action": "s3:GetObject",
+                    "Resource": "*"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "public_access_block_disabled": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket_public_access_block.open",
+            "mode": "managed",
+            "type": "aws_s3_bucket_public_access_block",
+            "name": "open",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "block_public_acls": false,
+                "block_public_policy": true,
+                "ignore_public_acls": true,
+                "restrict_public_buckets": true
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "public_acl": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket_acl.open",
+            "mode": "managed",
+            "type": "aws_s3_bucket_acl",
+            "name": "open",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "acl": "public-read"
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    }
+  }
+}

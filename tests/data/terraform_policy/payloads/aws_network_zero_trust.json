@@ -1,0 +1,218 @@
+{
+  "aws_network_zero_trust": {
+    "valid": {
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.9.0",
+        "resource_changes": [
+          {
+            "address": "aws_security_group.app",
+            "mode": "managed",
+            "type": "aws_security_group",
+            "name": "app",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "ingress": [
+                  {
+                    "from_port": 443,
+                    "to_port": 443,
+                    "protocol": "tcp",
+                    "cidr_blocks": ["10.0.0.0/8"]
+                  }
+                ],
+                "egress": [
+                  {
+                    "from_port": 0,
+                    "to_port": 0,
+                    "protocol": "-1",
+                    "cidr_blocks": ["10.0.0.0/8"]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "address": "aws_instance.web",
+            "mode": "managed",
+            "type": "aws_instance",
+            "name": "web",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "associate_public_ip_address": false,
+                "root_block_device": [
+                  {
+                    "encrypted": true,
+                    "volume_size": 20
+                  }
+                ],
+                "ebs_block_device": [
+                  {
+                    "device_name": "/dev/sdf",
+                    "encrypted": true,
+                    "volume_size": 100
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "address": "aws_ebs_volume.data",
+            "mode": "managed",
+            "type": "aws_ebs_volume",
+            "name": "data",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "encrypted": true,
+                "size": 50
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "open_sg_ingress": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_security_group.open",
+            "mode": "managed",
+            "type": "aws_security_group",
+            "name": "open",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "ingress": [
+                  {
+                    "from_port": 22,
+                    "to_port": 22,
+                    "protocol": "tcp",
+                    "cidr_blocks": ["0.0.0.0/0"]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "open_sg_rule": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_security_group_rule.open_ssh",
+            "mode": "managed",
+            "type": "aws_security_group_rule",
+            "name": "open_ssh",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "type": "ingress",
+                "from_port": 22,
+                "to_port": 22,
+                "protocol": "tcp",
+                "cidr_blocks": ["0.0.0.0/0"]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "public_ip_instance": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_instance.public",
+            "mode": "managed",
+            "type": "aws_instance",
+            "name": "public",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "associate_public_ip_address": true,
+                "root_block_device": [
+                  {
+                    "encrypted": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "unencrypted_ebs": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_ebs_volume.plain",
+            "mode": "managed",
+            "type": "aws_ebs_volume",
+            "name": "plain",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "encrypted": false,
+                "size": 50
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    },
+    "unencrypted_root_block": {
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "aws_instance.plain_root",
+            "mode": "managed",
+            "type": "aws_instance",
+            "name": "plain_root",
+            "change": {
+              "actions": ["create"],
+              "after": {
+                "associate_public_ip_address": false,
+                "root_block_device": [
+                  {
+                    "encrypted": false
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "run": {
+        "organization": { "name": "autodotes" },
+        "workspace": { "name": "aws-prod" }
+      }
+    }
+  }
+}
