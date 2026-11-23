@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-22 — Split policy integration docs per bundle
+
+### Added
+- `policies/aap/README.md`: AAP OPA integration guide (input/output schema, example payload, Red Hat docs) moved out of the root README.
+- `policies/terraform/README.md`: equivalent HCP Terraform OPA guide (`input.plan` / `input.run`, `data.terraform.deny`, HashiCorp docs).
+
+### Changed
+- Root `README.md`: removed Integrations section; Project Structure is now a vertical Mermaid hierarchy with links to the per-bundle READMEs.
+- `tests/README.md`: payload schema links point at the new AAP and Terraform READMEs.
+
 ## 2026-11-22 — Add Terraform policy METADATA for registry listings
 
 ### Added

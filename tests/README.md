@@ -32,11 +32,12 @@ tests/
 Each JSON file is a map of **scenario name → full AAP policy-enforcement
 payload**. Every payload follows the real input schema Ansible Automation
 Platform (AAP) sends to OPA at policy-enforcement time — see the
-[Ansible Automation Platform integration section](../README.md#ansible-automation-platform)
-in the main README for a summary, and the
+[AAP integration README](../policies/aap/README.md) for a summary, and the
 [official Red Hat docs](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/integrate-ref_pac_inputs_outputs)
-for the full reference. Using full-shape payloads (not minimal stubs) keeps
-the tests honest about what a policy will actually see in production.
+for the full reference. Terraform fixtures under `tests/data/terraform/` follow the
+[HCP Terraform OPA input shape](../policies/terraform/README.md) instead.
+Using full-shape payloads (not minimal stubs) keeps the tests honest about what
+a policy will actually see in production.
 
 For example, `tests/data/aap/payloads/tf_web_deploy.json` looks like:
 

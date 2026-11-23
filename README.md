@@ -17,8 +17,6 @@ Write a Rego rule, push to `main`, and your policy is live — no manual deploys
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
 - [Testing](#testing)
-- [Integrations](#integrations)
-  - [Ansible Automation Platform](#ansible-automation-platform)
 - [Security](#security)
 - [How to Contribute](#how-to-contribute)
 - [License](#license)
@@ -64,72 +62,25 @@ flowchart LR
 
 ## Project Structure
 
-```
-autodotes-policy/
-├── policies/                          # All Rego policy source files
-│   ├── aap/                           # AAP job-enforcement bundle (package aap)
-│   │   ├── .manifest                  # Scopes the bundle's data roots to aap
-│   │   ├── deny.rego                  # Default-deny catch-all rule
-│   │   ├── demo_database_maintenance.rego
-│   │   ├── disk_expansion.rego
-│   │   ├── job_failure_notification.rego
-│   │   ├── restart_service.rego
-│   │   ├── tf_web_deploy.rego
-│   │   ├── validators/                # Shared validators (package aap.validators)
-│   │   │   ├── format_validators.rego
-│   │   │   └── ritm_validators.rego
-│   │   └── tests/                     # Unit tests (*_test.rego), one per policy
-│   │
-│   └── terraform/                     # HCP Terraform plan bundle (package terraform)
-│       ├── .manifest                  # Scopes roots to terraform
-│       ├── deny.rego                  # Aggregated deny set (query data.terraform.deny)
-│       ├── aws_iam_zero_trust.rego
-│       ├── aws_network_zero_trust.rego
-│       ├── azure_identity_zero_trust.rego
-│       ├── azure_network_zero_trust.rego
-│       ├── validators/                # Shared plan helpers (package terraform.validators)
-│       │   └── plan_validators.rego
-│       └── tests/
-│
-├── tests/                             # Example payloads consumed by *_test.rego
-│   ├── README.md                      # How to run / write OPA unit tests
-│   └── data/
-│       ├── aap/
-│       │   └── payloads/              # AAP-shaped example payloads, one file per policy
-│       └── terraform/
-│           └── payloads/              # HCP Terraform plan/run fixtures
-│
-├── k8s/
+```mermaid
+flowchart TD
+    Root@{ shape: rounded, label: "autodotes_policy" }
+    Root --> Policies[policies]
+    Root --> Tests[tests/data]
+    Root --> Registry[registry]
 
-│   ├── base/                          # Common manifests for the OPA server
-│   │   ├── deployment.yaml            # OPA Deployment (TLS + bundle config + bearer-token auth)
-│   │   ├── config.yaml                # Reference copy of bundle sources & polling intervals
-│   │   ├── external-secret.yaml       # Pulls JWT verification key from Vault; renders opa-config Secret
-│   │   ├── service.yaml               # ClusterIP Service (port 8443)
-│   │   ├── certificate.yaml           # cert-manager Certificate resource
-│   │   └── kustomization.yaml         # Resources & ConfigMap generator
-│   │
-│   └── overlays/                      # Environment-specific customizations
-│       └── default/                   # Default environment
-│           └── kustomization.yaml     # Default namespace and config
-│
-├── registry/                          # Pages index generator assets
-│   ├── generate_index.py              # Builds index.html files for GitHub Pages
-│   ├── template.html                  # HTML template for the bundle listing page
-│   └── assets/
-│       ├── opa-icon.png               # OPA icon used in the bundle listing
-│       ├── home-icon.svg              # Breadcrumb home icon (inlined into HTML)
-│       └── download-icon.svg          # Download icon (inlined into HTML)
-│
-├── docs/
-│   └── opa-authentication.md          # Bearer token auth: PKI, Vault, OPA config, JWT minting
-│
-└── .github/
-    └── workflows/
-        └── bundle.yaml                # CI: build & publish all bundles to Pages
+    Policies --> AAP["aap"]
+    Policies --> TF["terraform"]
+    AAP -.- Rego@{ shape: docs, label: "*.rego" }
+    TF -.- Rego
+
+    Tests -.- TestData@{ shape: docs, label: "{package}/payloads" }
+
+    Registry --> Site@{ shape: lin-rect, label: "generate_index" }
+
 ```
 
-**Adding a new policy bundle** is as simple as creating a new subdirectory under `policies/`. The workflow discovers it automatically on the next push.
+Each subdirectory under `policies/` is an independently versioned OPA bundle — see [`policies/aap/`](policies/aap/) and [`policies/terraform/`](policies/terraform/) for integration details. Adding a new bundle is creating a new folder; the workflow discovers it on the next push.
 
 ## Getting Started
 
@@ -221,119 +172,13 @@ Simply edit the `.rego` files under `policies/<name>/` and push to `main`. No ch
 
 ## Testing
 
-Every policy ships with OPA unit tests (`*_test.rego`) backed by realistic, AAP-shaped example payloads under `[tests/data/](tests/data/)`. Run the full suite locally with:
+Every policy ships with OPA unit tests (`*_test.rego`) backed by realistic example payloads under `[tests/data/](tests/data/)`. Run the full suite locally with:
 
 ```sh
 opa test policies/ tests/data/ -v
 ```
 
 The same command runs automatically in CI (see `[.github/workflows/bundle.yaml](.github/workflows/bundle.yaml)`) and as a pre-commit hook, so a broken test blocks both a local commit and the bundle build. See `[tests/README.md](tests/README.md)` for the full testing guide, including the data layout and how to add new test cases.
-
-## Integrations
-
-
-
-### Ansible Automation Platform
-
-Ansible Automation Platform (AAP) can call out to this repo's OPA bundles at job launch time to enforce policy before a job runs. When a job template with policy enforcement enabled is launched, AAP sends OPA the full job context as JSON `input`, and OPA responds with an allow/deny decision.
-
-**Base input payload schema** (abridged — see the official docs linked below for every field):
-
-
-| Field                   | Type            | Description                                                                                  |
-| ----------------------- | --------------- | -------------------------------------------------------------------------------------------- |
-| `id`                    | Integer         | The job's unique identifier                                                                  |
-| `name`                  | String          | Job template name                                                                            |
-| `extra_vars`            | JSON            | Extra variables provided for job execution — the primary field this repo's policies evaluate |
-| `job_template`          | Object          | `id`, `name`, `job_type` of the job template                                                 |
-| `job_type`              | String          | `run`, `check`, or `scan`                                                                    |
-| `launch_type`           | String          | How the job was launched (`manual`, `scheduled`, `webhook`, `workflow`, etc.)                |
-| `launched_by`           | Object          | `id`, `name`, `type` of the user or system that launched the job                             |
-| `organization`          | Object          | `id`, `name` of the owning organization                                                      |
-| `inventory`             | Object          | Inventory details (`id`, `name`, `total_hosts`, etc.)                                        |
-| `project`               | Object          | SCM project details (`scm_type`, `scm_url`, `scm_branch`, etc.)                              |
-| `credentials`           | List of objects | Credentials attached to the job                                                              |
-| `execution_environment` | Object          | Execution environment `id`, `name`, `image`                                                  |
-
-
-Full example input payload (click to expand)
-
-```json
-{
-  "id": 70,
-  "name": "Demo Job Template",
-  "created": "2025-03-19T19:07:03.329426Z",
-  "created_by": { "id": 1, "username": "admin", "is_superuser": true, "teams": [] },
-  "credentials": [
-    {
-      "id": 3,
-      "name": "Example Machine Credential",
-      "description": "",
-      "organization": null,
-      "credential_type": 1,
-      "managed": false,
-      "kind": "ssh",
-      "cloud": false,
-      "kubernetes": false
-    }
-  ],
-  "execution_environment": {
-    "id": 2,
-    "name": "Default execution environment",
-    "image": "registry.redhat.io/ansible-automation-platform-25/ee-supported-rhel8@sha256:...",
-    "pull": ""
-  },
-  "extra_vars": { "example": "value" },
-  "forks": 0,
-  "hosts_count": 0,
-  "instance_group": { "id": 2, "name": "default", "capacity": 0, "jobs_running": 1, "jobs_total": 38, "max_concurrent_jobs": 0, "max_forks": 0 },
-  "inventory": { "id": 1, "name": "Demo Inventory", "description": "", "kind": "", "total_hosts": 1, "total_groups": 0, "has_inventory_sources": false, "total_inventory_sources": 0, "has_active_failures": false, "hosts_with_active_failures": 0, "inventory_sources": [] },
-  "job_template": { "id": 7, "name": "Demo Job Template", "job_type": "run" },
-  "job_type": "run",
-  "job_type_name": "job",
-  "labels": [{ "id": 1, "name": "Demo label", "organization": { "id": 1, "name": "Default" } }],
-  "launch_type": "workflow",
-  "limit": "",
-  "launched_by": { "id": 1, "name": "admin", "type": "user", "url": "/api/v2/users/1/" },
-  "organization": { "id": 1, "name": "Default" },
-  "playbook": "hello_world.yml",
-  "project": { "id": 6, "name": "Demo Project", "status": "successful", "scm_type": "git", "scm_url": "https://github.com/ansible/ansible-tower-samples", "scm_branch": "", "scm_refspec": "", "scm_clean": false, "scm_track_submodules": false, "scm_delete_on_update": false },
-  "scm_branch": "",
-  "scm_revision": "",
-  "workflow_job": { "id": 69, "name": "Demo Workflow" },
-  "workflow_job_template": { "id": 10, "name": "Demo Workflow", "job_type": null }
-}
-```
-
-
-
-**Expected output schema** — every policy in this repo returns this shape:
-
-```json
-{
-  "allowed": false,
-  "violations": [
-    "No job execution is allowed 🙅"
-  ]
-}
-```
-
-
-| Field        | Type            | Description                                                              |
-| ------------ | --------------- | ------------------------------------------------------------------------ |
-| `allowed`    | Boolean         | Whether the action is permitted                                          |
-| `violations` | List of strings | Reasons why the action is not permitted (empty when `allowed` is `true`) |
-
-
-The example payloads under `[tests/data/aap/payloads/](tests/data/aap/payloads/)` follow this exact schema — see [Testing](#testing) above.
-
-**Official Red Hat documentation:**
-
-- [Policy enforcement input and output options](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/integrate-ref_pac_inputs_outputs) — the full input/output reference this section summarizes
-- [Implement policy enforcement](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/integrate-assembly_controller_pac) — configuring OPA server settings and enforcement points in AAP
-- [Integrate with the external policy engine Open Policy Agent (OPA)](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/integrate-integrate_with_the_external_policy_engine_open_policy_agent__opa_) — how AAP supports OPA integration end-to-end
-
-
 
 ## Security
 
