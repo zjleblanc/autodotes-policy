@@ -182,7 +182,7 @@ def rows_html(entries, icon_href):
                 f'                        <a href="{html.escape(href, quote=True)}">{html.escape(name)}</a>',
                 "                    </span>",
                 "                </td>",
-                f'                <td class="size">{size} bytes</td>',
+                f'                <td class="size">{size / 1024:.1f} KB</td>',
                 f'                <td class="modified"><time class="local" datetime="{modified}">{modified}</time></td>',
                 '                <td class="download">',
                 f'                    <a href="{html.escape(href, quote=True)}" download="{html.escape(name, quote=True)}" aria-label="Download {html.escape(name, quote=True)}">{download_icon}</a>',
