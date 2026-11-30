@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Fix pre-commit Rego hooks for cross-package imports
+
+### Fixed
+- `.pre-commit-config.yaml`: `regal-lint` and `opa-check` now lint/check the whole `policies/` tree (`pass_filenames: false`), matching CI. Per-file runs could not resolve imports like `data.aap.validators` / `data.terraform.validators`.
+- `config.yaml`: indented the PEM public key under the `key: |` block so the file is valid YAML (`check-yaml`).
+
 ## 2026-11-22 — Split policy integration docs per bundle
 
 ### Added

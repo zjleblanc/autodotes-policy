@@ -27,10 +27,15 @@ repos:
 
   # Rego linting (Regal, the official OPA Rego linter)
   # https://github.com/open-policy-agent/regal
+  # Lint the whole policies/ tree (same as CI). Per-file linting can't resolve
+  # cross-package imports like data.aap.validators / data.terraform.validators.
   - repo: https://github.com/open-policy-agent/regal
     rev: v0.43.0
     hooks:
       - id: regal-lint
+        args: [policies/]
+        pass_filenames: false
+        files: ^policies/.*\.rego$
 
   # Rego syntax / strict-mode checks and formatting
   - repo: local
@@ -38,9 +43,11 @@ repos:
       - id: opa-check
         name: opa check --strict
         description: Validate Rego syntax and strict-mode compliance
-        entry: opa check --strict
+        # Whole-tree check (same as CI) so package imports resolve across files.
+        entry: opa check --strict policies/
         language: system
-        files: \.rego$
+        files: ^policies/.*\.rego$
+        pass_filenames: false
 
       - id: opa-fmt
         name: opa fmt --fail
