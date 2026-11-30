@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Add AAP working-hours change window
+
+### Added
+- `policies/aap/working_hours.rego`: entrypoint that allows job launches only Mon–Fri 09:00–17:00 America/Chicago (CST/CDT), based on wall-clock time via OPA's `time` library.
+- `policies/aap/validators/time_validators.rego`: shared weekend and outside-hours violation rules (`time.now_ns` / `time.clock` / `time.weekday`).
+- `policies/aap/tests/working_hours_test.rego` and `tests/data/aap/payloads/working_hours.json`: unit tests with mocked `time.now_ns` for in-window, after-hours, and weekend cases.
+
 ## 2026-11-30 — Fix pre-commit Rego hooks for cross-package imports
 
 ### Fixed
