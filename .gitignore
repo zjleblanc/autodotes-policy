@@ -9,6 +9,7 @@
 *.pem
 *.key
 *.pub
+token.json
 
 # Token generator script (docs/opa-authentication.md).
 generate_token.py
