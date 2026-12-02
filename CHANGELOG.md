@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02 — Tolerate wrapped ujt_content JSON
+
+### Changed
+- `policies/aap/job_failure_notification.rego`: slice `ujt_content` from the first `{` to the last `}` before validate/unmarshal so prose or markdown fences around the object no longer fail the policy.
+
+### Added
+- `wrapped_ujt_content` payload and allow test covering markdown-fenced `ujt_content`.
+
 ## 2026-11-30 — Add AAP working-hours change window
 
 ### Added

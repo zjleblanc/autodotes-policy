@@ -19,6 +19,13 @@ test_job_failure_notification_allows_valid if {
 	count(result.violations) == 0
 }
 
+test_job_failure_notification_allows_wrapped_ujt_content if {
+	payload := aap.payloads.job_failure_notification.wrapped_ujt_content
+	result := aap.job_failure_notification with input as payload
+	result.allowed == true
+	count(result.violations) == 0
+}
+
 test_job_failure_notification_allows_valid_html if {
 	payload := aap.payloads.job_failure_notification.valid_html
 	result := aap.job_failure_notification with input as payload

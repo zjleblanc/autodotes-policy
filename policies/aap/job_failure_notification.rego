@@ -32,15 +32,26 @@ import rego.v1
 
 # Extract extra_vars from input with safe fallback to empty object
 input_extra_vars := object.get(input, "extra_vars", {})
-
 ujt_content_raw := object.get(input_extra_vars, "ujt_content", "")
 
-# Defined only for a JSON object string. Otherwise undefined, so the
-# existing object.get(ujt_content, ...) rules do not fire.
-ujt_content := parsed if {
+# Drop prose/markdown before first { and after last }.
+# Default "" when braces are missing so invalid-JSON violations still fire.
+default ujt_content_json := ""
+
+ujt_content_json := substring(ujt_content_raw, start, (end - start) + 1) if {
 	is_string(ujt_content_raw)
-	json.is_valid(ujt_content_raw)
-	parsed := json.unmarshal(ujt_content_raw)
+	start := indexof(ujt_content_raw, "{")
+	start >= 0
+	chars := split(ujt_content_raw, "")
+	ends := [i | some i; chars[i] == "}"]
+	count(ends) > 0
+	end := ends[count(ends) - 1]
+	end >= start
+}
+
+ujt_content := parsed if {
+	json.is_valid(ujt_content_json)
+	parsed := json.unmarshal(ujt_content_json)
 	is_object(parsed)
 }
 
@@ -50,14 +61,14 @@ ujt_content := parsed if {
 
 # ujt_content: missing, non-string, or invalid JSON
 job_failure_notification_violations contains msg if {
-	not json.is_valid(ujt_content_raw)
+	not json.is_valid(ujt_content_json)
 	msg := "📦 ujt_content must be a JSON object string."
 }
 
 # ujt_content: valid JSON but not an object (e.g. array or scalar)
 job_failure_notification_violations contains msg if {
-	json.is_valid(ujt_content_raw)
-	parsed := json.unmarshal(ujt_content_raw)
+	json.is_valid(ujt_content_json)
+	parsed := json.unmarshal(ujt_content_json)
 	not is_object(parsed)
 	msg := "📦 ujt_content must be a JSON object string."
 }
